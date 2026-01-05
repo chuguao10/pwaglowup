@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlowUp</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#ff9a9e">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./assets/icons/icon.svg">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="./assets/styles/main.css">
+</head>
+<body>
+
+    <header>
+        <h1>GlowUp</h1>
+        <p>Beta v1.0</p>
+    </header>
+
+    <main>
+        <div class="card">
+            <h2>Bienvenido a tu espacio seguro</h2>
+            <p>GlowUp es una herramienta diseñada para acompañarte en tu crecimiento personal, sin juicios y a tu propio ritmo.</p>
+            <br>
+            <p>Esta es una versión Beta diseñada para probar la experiencia de instalación y uso offline.</p>
+        </div>
+
+        <div class="card" id="status-card">
+            <h2>Estado de Conexión</h2>
+            <p id="connection-status">Comprobando...</p>
+        </div>
+
+        <button id="install-btn">Instalar GlowUp</button>
+    </main>
+
+    <footer>
+        <p>Hecho con ❤️ para ti.</p>
+    </footer>
+
+    <script>
+        // --- Registro del Service Worker ---
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then(registration => {
+                        console.log('Service Worker registrado con éxito:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('Fallo al registrar Service Worker:', error);
+                    });
+            });
+        }
+
+        // --- Lógica de Instalación PWA ---
+        let deferredPrompt;
+        const installBtn = document.getElementById('install-btn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            // Prevenir que Chrome muestre el prompt automáticamente
+            e.preventDefault();
+            // Guardar el evento para dispararlo después
+            deferredPrompt = e;
+            // Mostrar el botón de instalación
+            installBtn.style.display = 'block';
+        });
+
+        installBtn.addEventListener('click', () => {
+            // Ocultar botón
+            installBtn.style.display = 'none';
+            // Mostrar prompt de instalación
+            deferredPrompt.prompt();
+            // Esperar elección del usuario
+            deferredPrompt.userChoice.then((choiceResult) => {
+                if (choiceResult.outcome === 'accepted') {
+                    console.log('Usuario aceptó instalar la PWA');
+                } else {
+                    console.log('Usuario rechazó la instalación');
+                }
+                deferredPrompt = null;
+            });
+        });
+
+        // --- Detección Online/Offline ---
+        const statusElement = document.getElementById('connection-status');
+        
+        function updateStatus() {
+            if (navigator.onLine) {
+                statusElement.textContent = "🟢 Estás en línea";
+                statusElement.style.color = "green";
+            } else {
+                statusElement.textContent = "🔴 Estás offline (pero la app sigue funcionando)";
+                statusElement.style.color = "red";
+            }
+        }
+
+        window.addEventListener('online', updateStatus);
+        window.addEventListener('offline', updateStatus);
+        
+        // Inicializar estado
+        updateStatus();
+
+        // Notificar si ya está instalada (opcional, detección básica)
+        if (window.matchMedia('(display-mode: standalone)').matches) {
+            installBtn.style.display = 'none';
+            console.log('GlowUp ya está corriendo en modo standalone.');
+        }
+    </script>
+</body>
+</html>

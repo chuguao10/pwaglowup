@@ -1,0 +1,19 @@
+{
+    "name": "GlowUp Beta",
+    "short_name": "GlowUp",
+    "description": "Tu espacio seguro para crecer emocionalmente.",
+    "start_url": "./index.html",
+    "scope": "./",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#ffffff",
+    "theme_color": "#ff9a9e",
+    "icons": [
+        {
+            "src": "./assets/icons/icon.svg",
+            "sizes": "192x192 512x512",
+            "type": "image/svg+xml",
+            "purpose": "any maskable"
+        }
+    ]
+}
